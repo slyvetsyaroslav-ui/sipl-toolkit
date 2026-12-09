@@ -1,0 +1,34 @@
+start: "begin" stmt "end"
+
+?stmt: stmt ";" simple_stmt -> seq
+     | simple_stmt
+
+?simple_stmt: "if" bexp "then" simple_stmt "else" simple_stmt -> if_stmt
+            | "while" bexp "do" simple_stmt -> while_stmt
+            | IDENT ":=" aexp -> assign
+            | "begin" stmt "end" -> block
+            | "skip" -> skip
+
+?bexp: bexp ("or" | "∨") bterm -> b_or
+     | bterm
+
+?bterm: ("not" | "¬") bterm -> b_not
+      | aexp "=" aexp -> b_eq
+      | aexp ">" aexp -> b_gr
+      | "(" bexp ")"
+
+?aexp: aexp "+" aterm -> a_add
+     | aexp "-" aterm -> a_sub
+     | aterm
+
+?aterm: aterm "*" afactor -> a_mul
+      | afactor
+
+?afactor: INT -> a_num
+        | IDENT -> a_var
+        | "(" aexp ")"
+
+IDENT: /[A-Za-z_][A-Za-z0-9_]*/
+INT: /\d+/
+
+%ignore /[ \t\r\n]+/
